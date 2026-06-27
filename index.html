@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Curiosity – Job Role Fitment Assessment</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f4f0;min-height:100vh;padding:2rem 1rem}
+.container{max-width:680px;margin:0 auto}
+.screen{display:none}.screen.active{display:block}
+:root{--je:#F59E0B;--ds:#7C3AED;--st:#10B981;--ts:#F97316;--gsc:#3B82F6;--csc:#EC4899;--hero:#070B1F;--bg:#ffffff;--bg2:#f4f4f0;--border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.2);--text:#111;--text2:#555;--text3:#888}
+
+@media(prefers-color-scheme:dark){
+  body{background:#111}
+  :root{--bg:#1a1a1a;--bg2:#222;--border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);--text:#f0f0f0;--text2:#aaa;--text3:#666}
+}
+
+.hero{background:var(--hero);border-radius:22px;padding:2.75rem 2.25rem 2.5rem;position:relative;overflow:hidden;margin-bottom:1.25rem}
+.blob{position:absolute;border-radius:50%;filter:blur(55px);pointer-events:none}
+.b1{width:200px;height:200px;background:#F59E0B;opacity:.28;top:-60px;right:-40px;animation:fl1 9s ease-in-out infinite}
+.b2{width:160px;height:160px;background:#EC4899;opacity:.24;bottom:-50px;left:4%;animation:fl2 12s ease-in-out infinite}
+.b3{width:120px;height:120px;background:#3B82F6;opacity:.2;top:38%;left:-28px;animation:fl3 8s ease-in-out infinite}
+.b4{width:100px;height:100px;background:#10B981;opacity:.18;bottom:18%;right:6%;animation:fl1 10.5s ease-in-out infinite reverse}
+.b5{width:80px;height:80px;background:#F97316;opacity:.16;top:15%;left:38%;animation:fl2 7s ease-in-out infinite}
+@keyframes fl1{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,18px)}}
+@keyframes fl2{0%,100%{transform:translate(0,0)}50%{transform:translate(15px,-15px)}}
+@keyframes fl3{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,24px)}}
+
+.fw-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:0.5px solid rgba(255,255,255,.14);border-radius:99px;padding:5px 14px;font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.05em;margin-bottom:1.5rem;position:relative;z-index:1}
+.fw-dots{display:flex;gap:3px;align-items:center}
+.fw-dot{width:6px;height:6px;border-radius:50%}
+.h-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(44px,9vw,72px);font-weight:700;color:#fff;line-height:.95;letter-spacing:-.03em;margin-bottom:10px;position:relative;z-index:1}
+.h-title .gr{background:linear-gradient(110deg,#F59E0B 0%,#F97316 35%,#EC4899 75%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.h-sub{font-size:12px;color:rgba(255,255,255,.42);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.35rem;position:relative;z-index:1}
+.h-sub2{font-size:14px;color:rgba(255,255,255,.6);letter-spacing:.01em;position:relative;z-index:1}
+
+.form-card{background:var(--bg);border:0.5px solid var(--border);border-radius:18px;padding:1.5rem}
+.f-lbl{display:block;font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+input[type=text]{width:100%;padding:11px 14px;border:0.5px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--text);font-size:14px;margin-bottom:1.25rem}
+input[type=text]:focus{outline:none;border-color:var(--ds);box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:1.25rem}
+.rc{border-radius:14px;padding:14px 12px;cursor:pointer;transition:transform .2s;border:1.5px solid;position:relative;overflow:hidden}
+.rc:hover{transform:translateY(-2px)}
+.rc::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.rc-s{border-color:rgba(239,68,68,.2);background:rgba(239,68,68,.03)}.rc-s::after{background:linear-gradient(90deg,#EF4444,#F97316)}.rc-s.sel{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}
+.rc-m{border-color:rgba(139,92,246,.2);background:rgba(139,92,246,.03)}.rc-m::after{background:linear-gradient(90deg,#8B5CF6,#7C3AED)}.rc-m.sel{border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.06)}
+.rc-o{border-color:rgba(14,165,233,.2);background:rgba(14,165,233,.03)}.rc-o::after{background:linear-gradient(90deg,#0EA5E9,#3B82F6)}.rc-o.sel{border-color:rgba(14,165,233,.45);background:rgba(14,165,233,.06)}
+.rc-p{border-color:rgba(34,197,94,.2);background:rgba(34,197,94,.03)}.rc-p::after{background:linear-gradient(90deg,#22C55E,#10B981)}.rc-p.sel{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.06)}
+.ri{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.rc-s .ri{background:rgba(239,68,68,.1);color:#EF4444}.rc-m .ri{background:rgba(139,92,246,.1);color:#8B5CF6}.rc-o .ri{background:rgba(14,165,233,.1);color:#0EA5E9}.rc-p .ri{background:rgba(34,197,94,.1);color:#22C55E}
+.rn{font-size:13px;font-weight:500;color:var(--text)}.rd{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.4}
+
+.cta{width:100%;padding:13px;background:linear-gradient(135deg,#534AB7,#7C3AED);border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:transform .15s,opacity .15s;letter-spacing:.02em}
+.cta:hover{opacity:.9;transform:translateY(-1px)}
+.err{font-size:12px;color:#EF4444;margin-top:8px}
+
+.q-wrap{padding:.5rem 0}
+.prog{height:5px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1.5rem}
+.pf{height:100%;background:linear-gradient(90deg,#F59E0B,#F97316,#EC4899,#3B82F6);background-size:300% 100%;border-radius:99px;transition:width .4s}
+.stxt{display:block;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1rem}
+
+.q-row{padding:11px 0;border-bottom:0.5px solid var(--border)}
+.q-txt{font-size:14px;color:var(--text);line-height:1.55;margin-bottom:9px}
+.qn{color:var(--text3);font-size:12px;margin-right:5px}
+.sr{display:flex;gap:4px}
+.slb{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px}
+.sb{width:36px;height:36px;border-radius:8px;border:0.5px solid var(--border2);background:transparent;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .15s;flex-shrink:0}
+.sb:hover{background:var(--bg2)}
+.s-je{background:#F59E0B!important;border-color:#F59E0B!important;color:#fff!important}
+.s-ds{background:#7C3AED!important;border-color:#7C3AED!important;color:#fff!important}
+.s-st{background:#10B981!important;border-color:#10B981!important;color:#fff!important}
+.s-ts{background:#F97316!important;border-color:#F97316!important;color:#fff!important}
+.s-gsc{background:#3B82F6!important;border-color:#3B82F6!important;color:#fff!important}
+.s-csc{background:#EC4899!important;border-color:#EC4899!important;color:#fff!important}
+
+.nav{display:flex;gap:10px;margin-top:1.5rem}
+.btn-b{padding:10px 18px;border:0.5px solid var(--border2);border-radius:10px;background:transparent;color:var(--text2);font-size:14px;cursor:pointer;transition:background .15s}
+.btn-b:hover{background:var(--bg2)}
+.btn-n{flex:1;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#534AB7,#7C3AED);color:#fff;font-size:14px;font-weight:500;cursor:pointer;transition:transform .15s;letter-spacing:.02em}
+.btn-n:hover{transform:translateY(-1px)}
+
+.r-hero{background:var(--hero);border-radius:20px;padding:1.75rem 2rem;position:relative;overflow:hidden;margin-bottom:1.5rem}
+.rb{position:absolute;border-radius:50%;filter:blur(50px)}
+.r-name{font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#fff;position:relative;z-index:1}
+.r-rlbl{font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;margin-bottom:1.25rem;position:relative;z-index:1}
+.score-row{display:flex;align-items:center;gap:20px;position:relative;z-index:1}
+.s-pct{font-family:Georgia,'Times New Roman',serif;font-size:50px;font-weight:700;color:#fff;line-height:1}
+.s-lbl-sm{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.07em;margin-top:5px}
+.s-verdict{font-size:14px;font-weight:500;margin-top:6px}
+.s-desc{font-size:13px;color:rgba(255,255,255,.58);margin-top:8px;line-height:1.65;max-width:290px}
+
+.slbl-sm{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:10px}
+.dr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0.5px solid var(--border);border-radius:11px;margin-bottom:6px;background:var(--bg)}
+.ddot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.dnm{font-size:12px;font-weight:500;color:var(--text);width:130px;flex-shrink:0}
+.dbw{flex:1}
+.dbb{height:7px;background:var(--bg2);border-radius:99px;overflow:hidden;position:relative}
+.dbi{position:absolute;top:0;height:100%;border-radius:99px;opacity:.28}
+.dby{position:absolute;top:0;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.dblbl{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px}
+.ddiff{font-size:11px;font-weight:500;width:85px;text-align:right;flex-shrink:0}
+
+.ic{border-radius:11px;padding:12px 14px;margin-bottom:7px;font-size:13px;line-height:1.65}
+.ic-d{background:rgba(124,58,237,.06);border-left:3px solid #7C3AED}
+.ic-c{background:rgba(16,185,129,.06);border-left:3px solid #10B981}
+.ic-tag{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.ic-d .ic-tag{color:#7C3AED}.ic-c .ic-tag{color:#059669}
+.ic-body{color:var(--text2)}.ic-body b{color:var(--text);font-weight:500}
+
+.cleg{display:flex;gap:14px;margin-bottom:10px}
+.cli{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.cw{position:relative;width:100%;height:300px;margin-bottom:1.5rem}
+.btn-rs{width:100%;padding:11px;border:0.5px solid var(--border2);border-radius:10px;background:transparent;color:var(--text2);font-size:14px;cursor:pointer;transition:background .15s}
+.btn-rs:hover{background:var(--bg2)}
+.btn-pdf{width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:transform .15s,opacity .15s;letter-spacing:.02em;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-pdf:hover{opacity:.9;transform:translateY(-1px)}
+
+.fit-table{width:100%;border-collapse:collapse;font-size:13px}
+.fit-table th{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:7px 10px;text-align:left;border-bottom:0.5px solid var(--border)}
+.fit-table td{padding:9px 10px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+.fit-table tr:last-child td{border-bottom:none}
+.ft-role{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--text)}
+.ft-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ft-bar-wrap{width:100%;height:7px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.ft-bar{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.ft-pct{font-size:12px;font-weight:600;width:38px;text-align:right;flex-shrink:0}
+.ft-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.ft-sel{background:rgba(83,74,183,.1);color:#534AB7;font-size:10px;font-weight:500;padding:2px 7px;border-radius:99px;margin-left:4px}
+
+@media print{
+  body{background:#fff!important;padding:0!important}
+  .container{max-width:100%!important}
+  #s4{display:block!important}
+  .screen:not(#s4){display:none!important}
+  .btn-pdf,.btn-rs,.cleg{display:none!important}
+  .r-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:12px!important}
+  .dr,.ic{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .dbi,.dby{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cw{height:260px!important;page-break-inside:avoid}
+  .ic{page-break-inside:avoid}
+  @page{margin:1.5cm 1.8cm;size:A4}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- SCREEN 0 -->
+<div id="s0" class="screen active">
+  <div class="hero">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div>
+    <div class="fw-badge">
+      <div class="fw-dots"><div class="fw-dot" style="background:#F59E0B"></div><div class="fw-dot" style="background:#EC4899"></div><div class="fw-dot" style="background:#3B82F6"></div></div>
+      Dr. Todd Kashdan's 5DC Framework
+    </div>
+    <div class="h-sub">Curiosity</div>
+    <div class="h-title">JOB ROLE<br><span class="gr">FITMENT</span></div>
+    <div class="h-sub2">Assessment</div>
+  </div>
+  <div class="form-card">
+    <label class="f-lbl">Candidate name</label>
+    <input type="text" id="nameInput" placeholder="Enter your full name" />
+    <label class="f-lbl">Roll number</label>
+    <input type="text" id="rollInput" placeholder="Enter your roll number" />
+    <label class="f-lbl">Role you are applying for</label>
+    <div class="role-grid">
+      <div class="rc rc-s" data-role="Sales" onclick="selRole(this)">
+        <div class="ri"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5L8.8 5.2H13L9.7 7.5 11 11.2 7 8.9 3 11.2 4.3 7.5 1 5.2h4.2L7 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+        <div class="rn">Sales</div><div class="rd">Client engagement & revenue growth</div>
+      </div>
+      <div class="rc rc-m" data-role="SCM" onclick="selRole(this)">
+        <div class="ri"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="6" width="3.5" height="3.5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="5.3" y="1.5" width="3.5" height="3.5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9.5" y="6" width="3.5" height="3.5" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 7.75h.8M8.8 7.75h.7M7 5.25V3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+        <div class="rn">Supply Chain</div><div class="rd">Logistics & end-to-end flow</div>
+      </div>
+      <div class="rc rc-o" data-role="Operations" onclick="selRole(this)">
+        <div class="ri"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M7 1.5v1.5M7 11v1.5M1.5 7H3M11 7h1.5M3.2 3.2l1.1 1.1M9.7 9.7l1.1 1.1M3.2 10.8l1.1-1.1M9.7 4.3l1.1-1.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+        <div class="rn">Operations</div><div class="rd">Process efficiency & delivery</div>
+      </div>
+      <div class="rc rc-p" data-role="Purchasing" onclick="selRole(this)">
+        <div class="ri"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2h1.5l2 7h5.5l2-5H5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="12" r=".85" fill="currentColor"/><circle cx="10.5" cy="12" r=".85" fill="currentColor"/></svg></div>
+        <div class="rn">Purchasing</div><div class="rd">Sourcing & vendor relations</div>
+      </div>
+    </div>
+    <div id="s0e" class="err" style="display:none"></div>
+    <button class="cta" onclick="startQ()">Begin Assessment →</button>
+  </div>
+</div>
+
+<!-- SCREEN 1 -->
+<div id="s1" class="screen"><div class="q-wrap">
+  <div class="prog"><div class="pf" style="width:33%"></div></div>
+  <span class="stxt">Step 2 of 4 · Questions 1 – 8</span>
+  <div id="qb1"></div>
+  <div id="e1" class="err" style="display:none">Please answer all questions before continuing.</div>
+  <div class="nav"><button class="btn-b" onclick="go(0)">← Back</button><button class="btn-n" onclick="np(1)">Continue →</button></div>
+</div></div>
+
+<!-- SCREEN 2 -->
+<div id="s2" class="screen"><div class="q-wrap">
+  <div class="prog"><div class="pf" style="width:66%"></div></div>
+  <span class="stxt">Step 3 of 4 · Questions 9 – 16</span>
+  <div id="qb2"></div>
+  <div id="e2" class="err" style="display:none">Please answer all questions before continuing.</div>
+  <div class="nav"><button class="btn-b" onclick="go(1)">← Back</button><button class="btn-n" onclick="np(2)">Continue →</button></div>
+</div></div>
+
+<!-- SCREEN 3 -->
+<div id="s3" class="screen"><div class="q-wrap">
+  <div class="prog"><div class="pf" style="width:100%"></div></div>
+  <span class="stxt">Step 4 of 4 · Questions 17 – 24</span>
+  <div id="qb3"></div>
+  <div id="e3" class="err" style="display:none">Please answer all questions before continuing.</div>
+  <div class="nav"><button class="btn-b" onclick="go(2)">← Back</button><button class="btn-n" onclick="np(3)">Submit & View Results →</button></div>
+</div></div>
+
+<!-- SCREEN 4 -->
+<div id="s4" class="screen">
+  <div id="rArea"></div>
+  <div class="cleg">
+    <div class="cli"><div style="width:18px;height:3px;border-radius:99px;background:#534AB7"></div>Your profile</div>
+    <div class="cli"><div style="width:18px;border-top:2px dashed #AFA9EC"></div>Role ideal</div>
+  </div>
+  <div class="cw"><canvas id="rc" role="img" aria-label="Radar chart comparing curiosity profile to role ideal">Radar chart.</canvas></div>
+  <button class="btn-pdf" onclick="savePDF()">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12.5h8M8 2.5v8M5 7.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Save Results as PDF
+  </button>
+  <button class="btn-rs" onclick="restart()">← Start a new assessment</button>
+</div>
+
+</div><!-- /container -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const Qs=[
+  {id:'je1',dim:'JE',t:'I view challenging situations as an opportunity to grow and learn.'},
+  {id:'je2',dim:'JE',t:'I seek out situations where I will have to think in depth about something.'},
+  {id:'je3',dim:'JE',t:'I enjoy learning about subjects that are unfamiliar to me.'},
+  {id:'je4',dim:'JE',t:'I find it fascinating to learn new information.'},
+  {id:'ds1',dim:'DS',t:"Thinking about solutions to difficult conceptual problems can keep me awake at night."},
+  {id:'ds2',dim:'DS',t:"I can spend hours on a single problem because I just can't rest without knowing the answer."},
+  {id:'ds3',dim:'DS',t:"I feel frustrated if I can't figure out the solution to a problem, so I work even harder to solve it."},
+  {id:'ds4',dim:'DS',t:'I work relentlessly at problems that I feel must be solved.'},
+  {id:'st1',dim:'ST',rev:1,t:'The smallest doubt can stop me from seeking out new experiences.'},
+  {id:'st2',dim:'ST',rev:1,t:'I cannot handle the stress that comes from entering uncertain situations.'},
+  {id:'st3',dim:'ST',rev:1,t:'I find it hard to explore new places when I lack confidence in my abilities.'},
+  {id:'st4',dim:'ST',rev:1,t:'It is difficult to concentrate when there is a possibility that I will be taken by surprise.'},
+  {id:'ts1',dim:'TS',t:'Risk-taking is exciting to me.'},
+  {id:'ts2',dim:'TS',t:'When I have free time, I want to do things that are a little scary.'},
+  {id:'ts3',dim:'TS',t:'Creating an adventure as I go is much more appealing than a planned adventure.'},
+  {id:'ts4',dim:'TS',t:'I prefer friends who are excitingly unpredictable.'},
+  {id:'gsc1',dim:'GSC',t:'I ask a lot of questions to figure out what interests other people.'},
+  {id:'gsc2',dim:'GSC',t:'When talking to someone who is excited, I am curious to find out why.'},
+  {id:'gsc3',dim:'GSC',t:'When talking to someone, I try to discover interesting details about them.'},
+  {id:'gsc4',dim:'GSC',t:'I like finding out why people behave the way they do.'},
+  {id:'csc1',dim:'CSC',t:"When other people are having a conversation, I like to find out what it's about."},
+  {id:'csc2',dim:'CSC',t:'When around other people, I like listening to their conversations.'},
+  {id:'csc3',dim:'CSC',t:"When people quarrel, I like to know what's going on."},
+  {id:'csc4',dim:'CSC',t:'I seek out information about the private lives of people in my life.'},
+];
+const Pages=[
+  {qids:['je1','je2','je3','je4','ds1','ds2','ds3','ds4'],secs:[{dim:'JE',s:0},{dim:'DS',s:4}]},
+  {qids:['st1','st2','st3','st4','ts1','ts2','ts3','ts4'],secs:[{dim:'ST',s:0},{dim:'TS',s:4}]},
+  {qids:['gsc1','gsc2','gsc3','gsc4','csc1','csc2','csc3','csc4'],secs:[{dim:'GSC',s:0},{dim:'CSC',s:4}]},
+];
+const RP={Sales:{JE:6.0,DS:4.5,ST:5.5,TS:5.5,GSC:6.5,CSC:3.5},SCM:{JE:5.5,DS:6.5,ST:6.0,TS:3.0,GSC:4.5,CSC:3.0},Operations:{JE:5.0,DS:6.5,ST:6.5,TS:2.5,GSC:4.0,CSC:2.5},Purchasing:{JE:5.5,DS:6.0,ST:5.5,TS:3.5,GSC:5.5,CSC:4.5}};
+const DC={JE:'#F59E0B',DS:'#7C3AED',ST:'#10B981',TS:'#F97316',GSC:'#3B82F6',CSC:'#EC4899'};
+const DN={JE:'Joyous exploration',DS:'Deprivation sensitivity',ST:'Stress tolerance',TS:'Thrill seeking',GSC:'General social curiosity',CSC:'Covert social curiosity'};
+const DIMS=['JE','DS','ST','TS','GSC','CSC'];
+const ROLE_PERSONA={
+  Sales:{name:'Empathizer + Thrill-Seeker',icon:'◎',dims:['GSC','TS'],color:'#EF4444',desc:'Reads what customers want, then places bold commercial bets. Social curiosity fuels discovery; thrill-seeking drives closing.'},
+  SCM:{name:'The Fascinated',icon:'◈',dims:['JE','DS'],color:'#8B5CF6',desc:'Loves the end-to-end supply puzzle and connects every function\'s data into one integrated plan.'},
+  Operations:{name:'Problem-Solver',icon:'⬡',dims:['DS','ST'],color:'#0EA5E9',desc:'Stays calm amid changeovers and chaos, keeps digging until the line runs clean and the process is fixed.'},
+  Purchasing:{name:'Analytical Empathizer',icon:'◑',dims:['DS','GSC'],color:'#22C55E',desc:'Digs into cost data and reads suppliers to balance price, reliability, and risk across the vendor base.'},
+};
+const CAND_PERSONA={
+  fascinated:{name:'The Fascinated',tag:'High across all dimensions',desc:'Highly inquisitive with wonder in almost everything. You find joy in learning for its own sake and bring that energy to every challenge.',color:'#F59E0B',icon:'◈'},
+  solver:{name:'Problem-Solver',tag:'High Deprivation Sensitivity · Stress Tolerance',desc:'You love sinking into complex problems and can endure the frustration of not knowing the answer for as long as it takes.',color:'#7C3AED',icon:'⬡'},
+  empathizer:{name:'Empathizer',tag:'High Social Curiosity',desc:'Your primary drive is understanding how people live, think, and feel. You build trust quickly and read rooms accurately.',color:'#EC4899',icon:'◎'},
+  avoider:{name:'Avoider',tag:'Lower Curiosity · Low Stress Tolerance',desc:'You prefer familiarity and certainty, and tend to avoid the anxiety that comes with the unknown. Structured environments bring out your best.',color:'#6B7280',icon:'◇'},
+};
+const RI={
+  Sales:{fH:'Your curiosity profile aligns strongly with Sales — people-curiosity and learning appetite are core drivers of consultative selling.',fM:'Solid foundation for Sales. Developing stronger social curiosity and comfort with uncertainty will sharpen client engagement.',fL:'Your style leans analytical rather than relational. Coaching on outbound engagement will leverage your inherent strengths.'},
+  SCM:{fH:'Excellent match for Supply Chain. Problem-solving drive and tolerance of ambiguity are exactly what complex logistics demands.',fM:'Good analytical curiosity for SCM. Stronger stress tolerance and persistence through uncertainty will elevate your effectiveness.',fL:'SCM requires deep persistence and comfort with ambiguity. Targeted development in these areas will unlock your potential.'},
+  Operations:{fH:'Strong fit for Operations. Relentless problem-solving and composure under uncertainty make you well-suited to process optimisation.',fM:'Good operational curiosity. Strengthening persistence on complex problems and emotional steadiness will round out your profile.',fL:'Operations rewards deep analytical focus and measured risk tolerance. Building these curiosity muscles improves your readiness.'},
+  Purchasing:{fH:'Great alignment with Purchasing. Analytical persistence and social curiosity are ideal for vendor management and negotiation.',fM:'Workable profile for Purchasing. Deeper problem-solving persistence will sharpen your negotiation and sourcing capability.',fL:'Purchasing rewards investigative and social curiosity in equal measure. Focused development in both areas will help you perform strongly.'},
+};
+const DT={
+  Sales:{JE:'Learn something new about each prospect before meetings — preparation becomes genuine curiosity.',DS:'Set personal "mystery goals" — questions you commit to answering before the week ends.',ST:'Practice small daily exposure to ambiguity, starting with low-stakes uncertain situations.',TS:'Test new approaches in low-risk client conversations to channel your risk appetite.',GSC:'Prepare three open-ended questions per meeting that go beyond the immediate business agenda.',CSC:'Observe group dynamics in meetings to uncover unspoken signals and hidden needs.'},
+  SCM:{JE:'Map one adjacent supply chain process per month — curiosity about adjacencies drives improvement.',DS:'Apply five-whys analysis to recurring problems to build depth-of-thinking habits.',ST:'Develop contingency plans for high-uncertainty nodes to make ambiguity feel structured.',TS:'Experiment with one new supplier or routing approach per quarter in a controlled way.',GSC:'Ask about stakeholder constraints before proposing solutions to build strategic trust.',CSC:'Informal network-listening can surface supply risks before they escalate into formal issues.'},
+  Operations:{JE:'Review how a peer team solves a similar problem weekly — cross-functional learning sharpens your toolkit.',DS:'Adopt structured frameworks (8D, A3) to satisfy the drive for resolution methodically.',ST:'Build SOPs for uncertain scenarios so ambiguity feels managed rather than threatening.',TS:'Introduce one small controlled process experiment per sprint to channel creative energy.',GSC:'Regular gemba walks with questions — not directives — build floor-level insight.',CSC:'Listening in informal settings reveals morale and process issues before they escalate.'},
+  Purchasing:{JE:'Research one new supplier category per quarter — knowledge breadth is a negotiation asset.',DS:'Pursue cost-saving challenges as intellectual puzzles with a personal target to crack.',ST:'Scenario-plan negotiations in advance so uncertainty feels structured, not stressful.',TS:'Test one new negotiation tactic per deal cycle in a low-stakes setting.',GSC:'Invest time understanding vendor motivations beyond price — relationships unlock better terms.',CSC:'Market-whisper awareness and supplier side-conversations are a real strategic advantage.'},
+};
+const CT={
+  Sales:{JE:'Direct curiosity toward product mastery and market trends — your breadth impresses prospects.',DS:'Use problem-solving drive to diagnose customer challenges thoroughly before pitching.',ST:'High resilience lets you enter territories other reps avoid — a genuine competitive edge.',TS:'Bold outreach strategies are your natural habitat — track what lands and scale it.',GSC:'Your people-curiosity is a superpower in discovery calls — ask, then listen deeply.',CSC:'Balance information-gathering with professional boundaries; focus on business context.'},
+  SCM:{JE:'Your learning drive fuels continuous improvement — document insights to share with the team.',DS:'Keep persistence focused on the highest-leverage bottlenecks to avoid analysis paralysis.',ST:'Use resilience to lead teams confidently through disruptions others find destabilising.',TS:'Channel innovation appetite with pilot-before-scale discipline to keep operations stable.',GSC:'Social curiosity builds supplier trust — invest it in strategic partnership development.',CSC:'Apply situational awareness to early-warning systems rather than personal dynamics.'},
+  Operations:{JE:'Turn learning curiosity into structured knowledge-capture and SOP improvement cycles.',DS:'Pair intensity with clear scope boundaries to stay execution-focused and avoid rabbit holes.',ST:'Lead change initiatives that others find stressful — your resilience is a leadership asset.',TS:'Pair experimentation with stability frameworks — use controlled pilots to validate ideas.',GSC:'People curiosity builds cross-functional alignment; invest it in stakeholder engagement.',CSC:'Redirect social awareness toward team health metrics and engagement signals.'},
+  Purchasing:{JE:'Broad learning appetite helps spot emerging supply risks — share market intel widely.',DS:'Deep analytical drive is powerful in due-diligence and cost modelling — channel it there.',ST:'Use composure to stay poised in tough supplier negotiations when stakes are high.',TS:'Balance deal creativity with rigorous risk management frameworks.',GSC:'Strong social curiosity builds influential vendor relationships — an underrated sourcing asset.',CSC:'Use situational awareness for market intelligence while keeping interactions professional.'},
+};
+let ans={},role=null,name='',roll='';
+function selRole(el){document.querySelectorAll('.rc').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');role=el.dataset.role}
+function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('s'+n).classList.add('active');window.scrollTo(0,0)}
+function buildPage(pi){
+  const pg=Pages[pi],el=document.getElementById('qb'+(pi+1));
+  let html='';
+  pg.secs.forEach(sec=>{
+    pg.qids.slice(sec.s,sec.s+4).forEach((qid,qi)=>{
+      const q=Qs.find(x=>x.id===qid),gn=pi*8+sec.s+qi+1,v=ans[qid]||0,dc=sec.dim.toLowerCase();
+      html+=`<div class="q-row"><div class="q-txt"><span class="qn">${gn}.</span>${q.t}</div><div class="sr">`;
+      for(let i=1;i<=7;i++) html+=`<button class="sb${v===i?' s-'+dc:''}" onclick="sa('${qid}',${i},this,'${dc}')">${i}</button>`;
+      html+=`</div><div class="slb"><span>Does not describe me</span><span>Completely describes me</span></div></div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+function sa(qid,val,btn,dc){
+  ans[qid]=val;
+  const row=btn.closest('.q-row');
+  row.querySelectorAll('.sb').forEach(b=>DIMS.forEach(d=>b.classList.remove('s-'+d.toLowerCase())));
+  btn.classList.add('s-'+dc);
+}
+function startQ(){
+  name=document.getElementById('nameInput').value.trim();
+  roll=document.getElementById('rollInput').value.trim();
+  const e=document.getElementById('s0e');
+  if(!name){e.textContent='Please enter your name.';e.style.display='block';return}
+  if(!roll){e.textContent='Please enter your roll number.';e.style.display='block';return}
+  if(!role){e.textContent='Please select a role.';e.style.display='block';return}
+  e.style.display='none';buildPage(0);go(1);
+}
+function np(pi){
+  const pg=Pages[pi-1],missing=pg.qids.filter(id=>!ans[id]),e=document.getElementById('e'+pi);
+  if(missing.length){e.style.display='block';return}
+  e.style.display='none';
+  if(pi<3){buildPage(pi);go(pi+1)}else{showResults();go(4)}
+}
+function calcSc(){
+  const sc={};
+  DIMS.forEach(d=>{const qs=Qs.filter(q=>q.dim===d);sc[d]=qs.map(q=>q.rev?(8-(ans[q.id]||4)):(ans[q.id]||4)).reduce((a,b)=>a+b,0)/qs.length});
+  return sc;
+}
+function fitPct(sc,prof){let td=0;DIMS.forEach(d=>td+=Math.abs(sc[d]-prof[d]));return Math.round(100-(td/36)*100)}
+function getCandidatePersona(sc){
+  const avg=DIMS.reduce((s,d)=>s+sc[d],0)/DIMS.length;
+  if(avg<4||sc.ST<3.5) return 'avoider';
+  const scores={
+    fascinated:(sc.JE*2+sc.DS+sc.ST+sc.TS+sc.GSC)/6,
+    solver:(sc.DS*1.5+sc.ST*1.5)/3,
+    empathizer:(sc.GSC*1.5+sc.CSC)/2.5,
+  };
+  return Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+}
+function showResults(){
+  const sc=calcSc(),prof=RP[role],fit=fitPct(sc,prof),ins=RI[role];
+  const rp=ROLE_PERSONA[role],cp=CAND_PERSONA[getCandidatePersona(sc)];
+  const personaMatch=rp.name===cp.name;
+  const fitTxt=fit>=75?ins.fH:fit>=55?ins.fM:ins.fL;
+  const fc=fit>=75?'#10B981':fit>=55?'#F59E0B':'#EF4444';
+  const vd=fit>=75?'Strong fit':fit>=55?'Moderate fit':'Developing fit';
+  const rn=role==='SCM'?'Supply Chain Management':role;
+  const rbc=role==='Sales'?'#EF4444':role==='SCM'?'#8B5CF6':role==='Operations'?'#0EA5E9':'#22C55E';
+  let dimRows='';
+  DIMS.forEach(d=>{
+    const you=sc[d],ideal=prof[d],diff=you-ideal;
+    const yp=Math.round((you/7)*100),ip=Math.round((ideal/7)*100);
+    const dl=diff>0.4?`+${diff.toFixed(1)} above`:diff<-0.4?`${diff.toFixed(1)} below`:'On target';
+    const dc2=Math.abs(diff)<0.5?'#10B981':Math.abs(diff)<1.5?'#F59E0B':'#EF4444';
+    dimRows+=`<div class="dr"><div class="ddot" style="background:${DC[d]}"></div><div class="dnm">${DN[d]}</div><div class="dbw"><div class="dbb"><div class="dbi" style="width:${ip}%;background:${DC[d]}"></div><div class="dby" style="width:${yp}%;background:${DC[d]}"></div></div><div class="dblbl"><span>You: ${you.toFixed(1)}</span><span>Ideal: ${ideal.toFixed(1)}</span></div></div><div class="ddiff" style="color:${dc2}">${dl}</div></div>`;
+  });
+  let ins2='';
+  const gaps=DIMS.map(d=>({d,g:sc[d]-prof[d]}));
+  const under=gaps.filter(x=>x.g<-0.8).sort((a,b)=>a.g-b.g);
+  const over=gaps.filter(x=>x.g>0.8).sort((a,b)=>b.g-a.g);
+  if(!under.length&&!over.length){
+    ins2='<div class="ic ic-c"><div class="ic-tag">Insight</div><div class="ic-body">Your curiosity profile closely matches the ideal pattern for this role. Focus on translating these natural tendencies into consistent work practices.</div></div>';
+  }else{
+    under.forEach(({d})=>{ins2+=`<div class="ic ic-d"><div class="ic-tag">Develop</div><div class="ic-body"><b>${DN[d]}:</b> ${DT[role][d]}</div></div>`});
+    over.forEach(({d})=>{ins2+=`<div class="ic ic-c"><div class="ic-tag">Channel your strength</div><div class="ic-body"><b>${DN[d]}:</b> ${CT[role][d]}</div></div>`});
+  }
+  const roleColors={Sales:'#EF4444',SCM:'#8B5CF6',Operations:'#0EA5E9',Purchasing:'#22C55E'};
+  const roleLabels={Sales:'Sales',SCM:'Supply Chain',Operations:'Operations',Purchasing:'Purchasing'};
+  const allFits=Object.keys(RP).map(r=>({r,fit:fitPct(sc,RP[r])})).sort((a,b)=>b.fit-a.fit);
+  let fitTable=`<table class="fit-table"><thead><tr><th>Role</th><th>Fit score</th><th style="text-align:right">Match</th></tr></thead><tbody>`;
+  allFits.forEach(({r,fit})=>{
+    const fc2=fit>=75?'#10B981':fit>=55?'#F59E0B':'#EF4444';
+    const vd2=fit>=75?'Strong':fit>=55?'Moderate':'Developing';
+    const sel=r===role?`<span class="ft-sel">Applied</span>`:'';
+    fitTable+=`<tr>
+      <td><div class="ft-role"><div class="ft-dot" style="background:${roleColors[r]}"></div>${roleLabels[r]}${sel}</div></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="ft-bar-wrap"><div class="ft-bar" style="width:${fit}%;background:${roleColors[r]}"></div></div><span class="ft-pct" style="color:${fc2}">${fit}%</span></div></td>
+      <td style="text-align:right"><span class="ft-badge" style="background:${fc2}22;color:${fc2}">${vd2}</span></td>
+    </tr>`;
+  });
+  fitTable+=`</tbody></table>`;
+
+  document.getElementById('rArea').innerHTML=`
+    <div class="r-hero">
+      <div class="rb" style="width:160px;height:160px;background:${rbc};opacity:.2;top:-40px;right:-20px"></div>
+      <div class="rb" style="width:100px;height:100px;background:${fc};opacity:.2;bottom:-25px;left:20%"></div>
+      <div class="r-name">${name}</div>
+      <div class="r-rlbl">Roll No: ${roll} · ${rn} · Curiosity Fitment Report</div>
+      <div class="score-row">
+        <svg width="82" height="82" viewBox="0 0 82 82" style="flex-shrink:0">
+          <circle cx="41" cy="41" r="33" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/>
+          <circle id="ringArc" cx="41" cy="41" r="33" fill="none" stroke="${fc}" stroke-width="7" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3" transform="rotate(-90 41 41)" style="transition:stroke-dashoffset 1.2s cubic-bezier(.34,1.2,.64,1)"/>
+        </svg>
+        <div>
+          <div class="s-pct">${fit}%</div>
+          <div class="s-lbl-sm">Role fit score</div>
+          <div class="s-verdict" style="color:${fc}">${vd}</div>
+          <div class="s-desc">${fitTxt}</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.5rem">
+      <div class="slbl-sm">Curiosity persona</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div style="border:0.5px solid var(--border);border-radius:13px;padding:14px;background:var(--bg)">
+          <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px">Role needs</div>
+          <div style="font-size:20px;margin-bottom:6px;color:${rp.color}">${rp.icon||'◈'}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">${rp.name}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${rp.dims.map(d=>`<span style="font-size:10px;padding:2px 7px;border-radius:99px;background:${DC[d]}22;color:${DC[d]};font-weight:500">${DN[d]}</span>`).join('')}</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.55">${rp.desc}</div>
+        </div>
+        <div style="border:0.5px solid var(--border);border-radius:13px;padding:14px;background:var(--bg)">
+          <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px">Your persona</div>
+          <div style="font-size:20px;margin-bottom:6px;color:${cp.color}">${cp.icon}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">${cp.name}</div>
+          <div style="margin-bottom:8px"><span style="font-size:10px;padding:2px 7px;border-radius:99px;background:${cp.color}22;color:${cp.color};font-weight:500">${cp.tag}</span></div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.55">${cp.desc}</div>
+        </div>
+      </div>
+      ${personaMatch?`<div style="margin-top:9px;font-size:12px;padding:9px 12px;border-radius:10px;background:rgba(16,185,129,.07);border-left:3px solid #10B981;color:var(--text2)"><b style="color:#059669">Persona match.</b> Your natural curiosity style aligns with what this role demands.</div>`:`<div style="margin-top:9px;font-size:12px;padding:9px 12px;border-radius:10px;background:rgba(245,158,11,.07);border-left:3px solid #F59E0B;color:var(--text2)"><b style="color:#D97706">Persona gap.</b> The role calls for <b style="color:var(--text)">${rp.name}</b> traits — your profile shows <b style="color:var(--text)">${cp.name}</b> tendencies. Targeted development can bridge this.</div>`}
+    </div>
+    <div style="margin-bottom:1.5rem"><div class="slbl-sm">Dimension breakdown</div>${dimRows}</div>
+    <div style="margin-bottom:1.5rem"><div class="slbl-sm">Development insights</div>${ins2}</div>
+    <div style="margin-bottom:1.5rem"><div class="slbl-sm">Fitment across all roles</div><div style="border:0.5px solid var(--border);border-radius:11px;overflow:hidden;background:var(--bg)">${fitTable}</div></div>
+  `;
+  setTimeout(()=>{
+    const arc=document.getElementById('ringArc');
+    if(arc) arc.style.strokeDashoffset=207.3*(1-fit/100);
+    drawRadar(sc,prof);
+  },150);
+}
+function drawRadar(sc,prof){
+  const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const gc=isDark?'rgba(255,255,255,.12)':'rgba(0,0,0,.1)';
+  const tc=isDark?'rgba(255,255,255,.55)':'rgba(0,0,0,.45)';
+  new Chart(document.getElementById('rc'),{
+    type:'radar',
+    data:{
+      labels:['Joyous\nExploration','Deprivation\nSensitivity','Stress\nTolerance','Thrill\nSeeking','General Social\nCuriosity','Covert Social\nCuriosity'],
+      datasets:[
+        {label:'Your profile',data:DIMS.map(d=>sc[d]),borderColor:'#534AB7',backgroundColor:'rgba(83,74,183,.18)',borderWidth:2,pointBackgroundColor:'#534AB7',pointRadius:4,pointHoverRadius:5},
+        {label:'Role ideal',data:DIMS.map(d=>prof[d]),borderColor:'rgba(175,169,236,.8)',backgroundColor:'rgba(175,169,236,.05)',borderWidth:1.5,borderDash:[5,3],pointBackgroundColor:'rgba(175,169,236,.8)',pointRadius:3}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      scales:{r:{min:0,max:7,ticks:{stepSize:1,display:false},grid:{color:gc},pointLabels:{font:{size:10.5},color:tc},angleLines:{color:gc}}},
+      plugins:{legend:{display:false}}
+    }
+  });
+}
+function restart(){ans={};role=null;name='';roll='';document.getElementById('nameInput').value='';document.getElementById('rollInput').value='';document.querySelectorAll('.rc').forEach(c=>c.classList.remove('sel'));go(0)}
+function savePDF(){
+  const title=document.title;
+  document.title=`Curiosity Fitment Report – ${name}`;
+  window.print();
+  document.title=title;
+}
+</script>
+</body>
+</html>
